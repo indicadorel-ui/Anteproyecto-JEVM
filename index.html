@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caracterización de las relaciones entre persona, territorio y sociodemografía en las defunciones por suicidio en México</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============ TOKENS ============ */
+    :root{
+      --bg-canvas:#FAFAF9;
+      --bg-card:#FFFFFF;
+      --bg-muted:#F5F5F4;
+      --border-subtle:#E7E5E4;
+      --border-strong:#D6D3D1;
+      --text-primary:#1C1917;
+      --text-secondary:#44403C;
+      --text-muted:#78716C;
+      --accent:#7F1D1D;
+      --accent-deep:#991B1B;
+      --accent-soft:#FEF2F2;
+      --accent-soft-2:#FEE2E2;
+      --accent-border:rgba(127,29,29,.18);
+      --accent-border-strong:rgba(127,29,29,.35);
+      --wine:#6B1D2A;
+      --shadow-bento:0 4px 20px -2px rgba(28,25,23,.05), 0 1px 3px rgba(28,25,23,.02);
+      --shadow-bento-hover:0 12px 28px -6px rgba(28,25,23,.08);
+      --radius-lg:20px;
+      --radius-md:14px;
+      --nav-space:6.5rem;
+    }
+
+    /* ============ BASE ============ */
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html,body{height:100%;}
+    body{
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+      background-color:var(--bg-canvas);
+      color:var(--text-primary);
+      min-height:100vh;
+      padding:4.75rem 2.5rem var(--nav-space);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(127,29,29,.035) 0px, transparent 55%),
+        radial-gradient(at 100% 100%, rgba(28,25,23,.025) 0px, transparent 55%);
+      background-attachment:fixed;
+      -webkit-font-smoothing:antialiased;
+    }
+    h1,h2,h3,h4,.font-display{font-family:'Plus Jakarta Sans',sans-serif;}
+    .font-mono{font-family:'JetBrains Mono',monospace;}
+
+    /* ============ SLIDE SYSTEM ============ */
+    .slide{display:none;}
+    .slide.active{
+      display:flex;
+      justify-content:center;
+      min-height:calc(100vh - 4.75rem - var(--nav-space));
+      animation:fadeSlideUp .55s cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes fadeSlideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+    .slide-container{
+      width:100%;
+      max-width:1240px;
+      display:grid;
+      grid-template-rows:auto 1fr;
+      gap:1.5rem;
+    }
+    #d1 .slide-container{grid-template-rows:1fr auto;}
+    #d9 .slide-container{max-width:1280px;}
+
+    /* ============ SHARED COMPONENTS ============ */
+    .slide-header{
+      display:flex;justify-content:space-between;align-items:flex-end;
+      gap:1rem;padding:0 .5rem;flex-wrap:wrap;
+    }
+    .slide-tag{
+      font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;
+      color:var(--accent);text-transform:uppercase;letter-spacing:.08em;
+      margin-bottom:.4rem;
+    }
+    .slide-title{
+      font-size:1.75rem;font-weight:800;color:var(--text-primary);
+      letter-spacing:-.02em;line-height:1.2;
+    }
+    .slide-counter{
+      font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--text-muted);
+      background:var(--bg-card);padding:.4rem .85rem;
+      border:1px solid var(--border-subtle);border-radius:999px;
+      white-space:nowrap;
+    }
+    .bento-card{
+      background:var(--bg-card);
+      border:1px solid var(--border-subtle);
+      border-radius:var(--radius-lg);
+      box-shadow:var(--shadow-bento);
+      padding:1.85rem;
+      transition:transform .25s ease, box-shadow .25s ease;
+    }
+    .bento-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-bento-hover);}
+
+    /* Card headers */
+    .card-header-flex{display:flex;align-items:center;gap:.75rem;margin-bottom:1.1rem;}
+    .card-icon-box{
+      width:38px;height:38px;border-radius:10px;
+      background:var(--accent-soft);color:var(--accent);
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+      border:1px solid var(--accent-border);
+    }
+    .card-h3{font-size:1.1rem;font-weight:700;color:var(--text-primary);letter-spacing:-.01em;}
+
+    /* ============ LOGO BAR (institucional) ============ */
+    .logo-bar{
+      position:fixed;
+      top:.85rem;
+      left:50%;
+      transform:translateX(-50%);
+      z-index:750;
+      display:flex;
+      align-items:center;
+      gap:1rem;
+      padding:.4rem .9rem;
+      background:rgba(255,255,255,.82);
+      backdrop-filter:blur(12px) saturate(160%);
+      -webkit-backdrop-filter:blur(12px) saturate(160%);
+      border:1px solid var(--border-subtle);
+      border-radius:999px;
+      box-shadow:0 4px 16px -6px rgba(28,25,23,.10);
+      pointer-events:none;
+    }
+    .logo-bar img{
+      height:34px;
+      width:auto;
+      display:block;
+      object-fit:contain;
+    }
+
+    /* ============ NAVIGATION ============ */
+    .slide-nav{
+      position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);
+      z-index:800;display:flex;align-items:center;gap:.4rem;padding:.45rem;
+      background:rgba(255,255,255,.88);
+      backdrop-filter:blur(14px) saturate(180%);
+      -webkit-backdrop-filter:blur(14px) saturate(180%);
+      border:1px solid var(--border-subtle);border-radius:999px;
+      box-shadow:0 10px 34px -8px rgba(28,25,23,.18), 0 1px 3px rgba(28,25,23,.04);
+    }
+    .nav-btn{
+      width:36px;height:36px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;border-radius:999px;
+      border:1px solid var(--border-subtle);background:var(--bg-card);
+      color:var(--text-secondary);cursor:pointer;
+      transition:background .18s, color .18s, border-color .18s, opacity .18s;
+    }
+    .nav-btn:hover:not(:disabled){background:var(--accent-soft);color:var(--accent);border-color:var(--accent-border-strong);}
+    .nav-btn:disabled{opacity:.3;cursor:not-allowed;}
+    .nav-dots{display:flex;align-items:center;gap:.25rem;}
+    .nav-dot{
+      min-width:32px;height:32px;padding:0 .55rem;border:none;border-radius:999px;
+      background:transparent;font-family:'JetBrains Mono',monospace;
+      font-size:.72rem;font-weight:600;color:var(--text-muted);cursor:pointer;
+      transition:background .18s, color .18s, box-shadow .18s;
+    }
+    .nav-dot:hover{background:var(--bg-muted);color:var(--text-primary);}
+    .nav-dot.active{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(127,29,29,.32);}
+
+    /* ============ SLIDE 1 · PORTADA ============ */
+    .hero-institution{
+      display:flex;flex-direction:column;align-items:center;text-align:center;
+      gap:.35rem;padding:.5rem 0 1.75rem;
+      border-bottom:1px solid var(--border-subtle);
+      margin-bottom:1.75rem;
+    }
+    .inst-line{
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-weight:700;color:var(--text-primary);letter-spacing:.02em;
+      line-height:1.3;
+    }
+    .inst-line.l1{font-size:1.05rem;}
+    .inst-line.l2{font-size:.95rem;color:var(--text-secondary);}
+    .inst-line.l3{font-size:.9rem;color:var(--accent);letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin-top:.25rem;}
+    .inst-divider{
+      width:56px;height:2px;background:var(--accent);border-radius:2px;
+      margin:.85rem auto .3rem;
+    }
+    .hero-badge{
+      display:inline-flex;align-items:center;gap:.5rem;
+      background:var(--accent-soft);color:var(--accent);
+      font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:600;
+      letter-spacing:.06em;text-transform:uppercase;
+      padding:.42rem .9rem;border-radius:999px;width:fit-content;
+      margin:0 auto 1.25rem;
+      border:1px solid var(--accent-border);
+    }
+    .badge-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.45;transform:scale(1.25);}}
+
+    .hero-main{
+      padding:2.75rem 2.5rem 2.25rem;
+      display:flex;flex-direction:column;align-items:center;text-align:center;
+      background:linear-gradient(170deg,#FFFFFF 0%,#FBF9F8 100%);
+      position:relative;overflow:hidden;
+    }
+    .hero-main::before{
+      content:"";position:absolute;top:-60px;right:-60px;width:220px;height:220px;
+      background:radial-gradient(circle, rgba(127,29,29,.055) 0%, transparent 70%);
+      pointer-events:none;
+    }
+    .hero-title{
+      font-size:clamp(1.55rem,2.35vw,2.15rem);font-weight:800;
+      line-height:1.22;letter-spacing:-.025em;color:var(--text-primary);
+      max-width:960px;margin-bottom:1.1rem;
+    }
+    .hero-title span{color:var(--accent);}
+    .hero-subtitle{
+      font-size:1.02rem;line-height:1.6;color:var(--text-secondary);
+      max-width:680px;font-weight:500;
+      padding-top:.9rem;border-top:1px dashed var(--border-strong);
+      margin-top:.4rem;
+    }
+    .hero-subtitle strong{color:var(--text-primary);font-weight:700;}
+
+    .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
+    .meta-card{
+      padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1rem;
+    }
+    .meta-icon{
+      width:42px;height:42px;border-radius:12px;background:var(--accent-soft);
+      border:1px solid var(--accent-border);
+      display:flex;align-items:center;justify-content:center;
+      color:var(--accent);flex-shrink:0;
+    }
+    .meta-label{
+      font-family:'JetBrains Mono',monospace;
+      font-size:.7rem;font-weight:600;text-transform:uppercase;
+      letter-spacing:.08em;color:var(--text-muted);margin-bottom:.25rem;
+    }
+    .meta-value{
+      font-family:'Plus Jakarta Sans',sans-serif;font-size:.98rem;
+      font-weight:700;color:var(--text-primary);line-height:1.3;
+    }
+
+    /* ============ SLIDE 2 · ANTECEDENTES ============ */
+    .grid-2-col{display:grid;grid-template-columns:1.15fr 1fr;gap:1.5rem;}
+    .grid-full-row{grid-column:1 / -1;}
+    .paragraph-body{
+      font-size:.95rem;line-height:1.65;color:var(--text-secondary);
+    }
+    .paragraph-body + .paragraph-body{margin-top:.85rem;}
+    .paragraph-body strong{color:var(--text-primary);font-weight:700;}
+
+    .timeline-row{
+      display:flex;align-items:center;gap:.65rem;margin:1.1rem 0 .9rem;
+      flex-wrap:wrap;
+    }
+    .timeline-chip{
+      font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;
+      padding:.32rem .7rem;border-radius:8px;
+      background:var(--bg-muted);color:var(--text-secondary);
+      border:1px solid var(--border-subtle);
+    }
+    .timeline-chip.accent{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-border);}
+    .timeline-arrow{color:var(--text-muted);font-weight:700;}
+
+    .quote-card{
+      background:linear-gradient(160deg,#FEF2F2 0%,#FBF9F8 100%);
+      border-color:var(--accent-border);
+      display:flex;flex-direction:column;justify-content:center;
+      position:relative;overflow:hidden;
+    }
+    .quote-mark{
+      font-family:'Plus Jakarta Sans',sans-serif;font-size:4rem;line-height:1;
+      color:var(--accent);opacity:.15;font-weight:800;position:absolute;
+      top:-.5rem;left:1.25rem;pointer-events:none;
+    }
+    .quote-author-row{
+      display:flex;align-items:center;gap:.55rem;margin-bottom:.85rem;
+      position:relative;z-index:1;
+    }
+    .quote-avatar{
+      width:36px;height:36px;border-radius:50%;
+      background:var(--accent);color:#fff;
+      display:flex;align-items:center;justify-content:center;
+      font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:.85rem;
+      flex-shrink:0;
+    }
+    .quote-author{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;color:var(--text-primary);font-size:.92rem;line-height:1.2;}
+    .quote-meta{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-top:.15rem;}
+    .quote-text{
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:1.02rem;line-height:1.55;color:var(--text-primary);
+      font-weight:500;font-style:italic;
+      position:relative;z-index:1;
+    }
+    .quote-text::before{content:"«";color:var(--accent);font-weight:800;font-size:1.2rem;}
+    .quote-text::after{content:"»";color:var(--accent);font-weight:800;font-size:1.2rem;}
+
+    .studies-list{
+      display:grid;grid-template-columns:1fr 1fr;gap:.85rem;margin-top:.85rem;
+    }
+    .study-item{
+      background:var(--bg-muted);border:1px solid var(--border-subtle);
+      border-left:3px solid var(--accent);
+      border-radius:10px;padding:.85rem 1rem;
+    }
+    .study-item-title{
+      font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;
+      font-weight:700;color:var(--text-primary);margin-bottom:.25rem;
+    }
+    .study-item-desc{font-size:.8rem;line-height:1.45;color:var(--text-secondary);}
+
+    .gap-callout{
+      background:var(--accent-soft);
+      border:1px solid var(--accent-border);
+      border-radius:var(--radius-md);
+      padding:1rem 1.15rem;margin-top:1rem;
+      display:flex;align-items:flex-start;gap:.75rem;
+    }
+    .gap-icon{color:var(--accent);flex-shrink:0;margin-top:2px;}
+    .gap-text{font-size:.85rem;line-height:1.5;color:var(--accent-deep);font-weight:500;}
+    .gap-text strong{color:var(--accent);font-weight:700;}
+
+    /* ============ SLIDE 3 · SITUACIÓN ============ */
+    .kpi-hero{
+      background:linear-gradient(160deg,#7F1D1D 0%,#5C1518 100%);
+      color:#fff;border:none;
+      display:flex;flex-direction:column;justify-content:center;
+      position:relative;overflow:hidden;
+    }
+    .kpi-hero::before{
+      content:"";position:absolute;top:-40px;right:-40px;width:180px;height:180px;
+      background:radial-gradient(circle, rgba(255,255,255,.08) 0%, transparent 70%);
+      pointer-events:none;
+    }
+    .kpi-hero-label{
+      font-family:'JetBrains Mono',monospace;font-size:.72rem;
+      text-transform:uppercase;letter-spacing:.08em;
+      opacity:.85;margin-bottom:.55rem;
+    }
+    .kpi-hero-value{
+      font-family:'Plus Jakarta Sans',sans-serif;font-size:3.4rem;
+      font-weight:800;line-height:1;letter-spacing:-.035em;
+      margin-bottom:.4rem;
+    }
+    .kpi-hero-value small{font-size:1.35rem;font-weight:600;opacity:.9;margin-left:.25rem;}
+    .kpi-hero-sub{
+      font-size:.9rem;line-height:1.5;opacity:.88;
+      margin-top:.5rem;max-width:90%;
+    }
+    .kpi-hero-note{
+      font-family:'JetBrains Mono',monospace;font-size:.7rem;
+      margin-top:1rem;padding-top:.85rem;
+      border-top:1px solid rgba(255,255,255,.18);
+      opacity:.7;text-transform:uppercase;letter-spacing:.06em;
+    }
+
+    .stat-detail-card{padding:1.5rem;}
+    .stat-row{
+      display:flex;justify-content:space-between;align-items:baseline;
+      padding:.65rem 0;border-bottom:1px dashed var(--border-subtle);
+    }
+    .stat-row:last-child{border-bottom:none;padding-bottom:0;}
+    .stat-row:first-of-type{padding-top:0;}
+    .stat-name{font-size:.85rem;color:var(--text-secondary);font-weight:500;}
+    .stat-value{
+      font-family:'JetBrains Mono',monospace;font-size:1rem;
+      font-weight:700;color:var(--text-primary);
+    }
+    .stat-value.accent{color:var(--accent);}
+
+    .bar-mini{
+      height:8px;border-radius:4px;background:var(--bg-muted);
+      overflow:hidden;margin-top:.4rem;
+    }
+    .bar-fill{
+      height:100%;border-radius:4px;
+      background:linear-gradient(90deg,var(--accent) 0%,var(--accent-deep) 100%);
+    }
+    .bar-fill.soft{background:linear-gradient(90deg,#B91C1C 0%,#DC2626 100%);}
+
+    /* ============ SLIDE 4 · FUENTES ============ */
+    .sources-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;
+      align-items:stretch;
+    }
+    .source-card{
+      display:flex;flex-direction:column;gap:.9rem;
+      position:relative;
+    }
+    .source-card .card-badge{
+      font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;
+      padding:.28rem .6rem;border-radius:6px;width:fit-content;
+      text-transform:uppercase;letter-spacing:.05em;
+    }
+    .badge-dgis{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border);}
+    .badge-edr{background:#F5F5F4;color:#57534E;border:1px solid var(--border-subtle);}
+    .badge-censo{background:#F5F5F4;color:#57534E;border:1px solid var(--border-subtle);}
+    .source-card h3{
+      font-size:1.02rem;font-weight:700;color:var(--text-primary);
+      line-height:1.3;letter-spacing:-.01em;
+    }
+    .source-card p{font-size:.85rem;line-height:1.55;color:var(--text-secondary);}
+    .source-role{
+      margin-top:auto;padding-top:.85rem;border-top:1px dashed var(--border-subtle);
+      font-size:.76rem;line-height:1.45;color:var(--text-muted);
+    }
+    .source-role strong{color:var(--text-primary);font-weight:700;}
+
+    /* ============ SLIDE 5 / 6 · OBJETIVOS Y PREGUNTAS ============ */
+    .split-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:1.5rem;align-items:stretch;}
+    .general-card{
+      display:flex;flex-direction:column;
+      background:linear-gradient(165deg,#FFFFFF 0%,#FBF9F8 100%);
+      border-color:var(--border-strong);
+      position:relative;overflow:hidden;
+    }
+    .general-card::before{
+      content:"";position:absolute;top:0;left:0;width:4px;height:100%;
+      background:linear-gradient(180deg,var(--accent) 0%,var(--accent-deep) 100%);
+    }
+    .general-label{
+      font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;
+      color:var(--accent);text-transform:uppercase;letter-spacing:.08em;
+      margin-bottom:.85rem;
+    }
+    .general-text{
+      font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:1.02rem;line-height:1.6;color:var(--text-primary);font-weight:500;
+    }
+    .general-text strong{color:var(--accent);font-weight:700;}
+
+    .specific-list{
+      display:flex;flex-direction:column;gap:.85rem;
+    }
+    .specific-item{
+      display:grid;grid-template-columns:32px 1fr;gap:.85rem;align-items:start;
+      padding:.95rem 1.05rem;border-radius:12px;
+      background:var(--bg-muted);border:1px solid var(--border-subtle);
+      transition:all .2s ease;
+    }
+    .specific-item:hover{background:#fff;border-color:var(--border-strong);transform:translateX(2px);}
+    .specific-num{
+      width:28px;height:28px;border-radius:8px;
+      background:var(--accent);color:#fff;
+      font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    }
+    .specific-text{font-size:.88rem;line-height:1.5;color:var(--text-secondary);}
+    .specific-text strong{color:var(--text-primary);font-weight:700;}
+
+    /* ============ SLIDE 7 · JUSTIFICACIÓN ============ */
+    .just-grid{
+      display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem;
+    }
+    .just-card{display:flex;flex-direction:column;gap:.7rem;padding:1.5rem;}
+    .just-card .just-tag{
+      font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;
+      color:var(--accent);text-transform:uppercase;letter-spacing:.07em;
+      display:flex;align-items:center;gap:.5rem;
+    }
+    .just-tag-num{
+      display:inline-flex;align-items:center;justify-content:center;
+      width:22px;height:22px;border-radius:6px;
+      background:var(--accent);color:#fff;font-size:.7rem;
+      font-weight:700;letter-spacing:0;
+    }
+    .just-card h3{
+      font-size:1rem;font-weight:700;color:var(--text-primary);line-height:1.3;
+    }
+    .just-card p{font-size:.85rem;line-height:1.55;color:var(--text-secondary);}
+
+    /* ============ SLIDE 8 · MARCO TEÓRICO ============ */
+    .dim-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;}
+    .dim-card{
+      display:flex;flex-direction:column;gap:.85rem;
+      padding:1.6rem;
+      position:relative;
+    }
+    .dim-num{
+      font-family:'JetBrains Mono',monospace;
+      font-size:2.5rem;font-weight:700;line-height:1;
+      color:var(--accent);opacity:.18;
+      position:absolute;top:1rem;right:1.25rem;
+    }
+    .dim-label{
+      font-family:'JetBrains Mono',monospace;font-size:.7rem;
+      text-transform:uppercase;letter-spacing:.08em;
+      color:var(--accent);font-weight:600;
+    }
+    .dim-card h3{
+      font-size:1rem;font-weight:700;color:var(--text-primary);
+      line-height:1.3;margin-bottom:.2rem;
+    }
+    .dim-card p{font-size:.85rem;line-height:1.55;color:var(--text-secondary);}
+    .dim-citation{
+      margin-top:auto;padding-top:.85rem;border-top:1px dashed var(--border-subtle);
+      font-family:'JetBrains Mono',monospace;font-size:.72rem;
+      color:var(--text-muted);
+    }
+
+    /* ============ SLIDE 9 · REFERENCIAS ============ */
+    .refs-layout{
+      display:flex;flex-direction:column;gap:1rem;
+    }
+    .refs-count-bar{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:0 .35rem .85rem;border-bottom:1px solid var(--border-subtle);
+      flex-wrap:wrap;gap:.5rem;
+    }
+    .refs-count-label{
+      font-family:'JetBrains Mono',monospace;font-size:.72rem;
+      color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;
+    }
+    .refs-count-num{
+      font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;
+      background:var(--accent-soft);color:var(--accent);
+      padding:.2rem .55rem;border-radius:6px;
+      border:1px solid var(--accent-border);
+    }
+    .refs-list{
+      list-style:none;
+      display:grid;grid-template-columns:1fr 1fr;
+      gap:.85rem;
+    }
+    .ref-item{
+      background:var(--bg-card);
+      border:1px solid var(--border-subtle);
+      border-left:3px solid var(--accent);
+      border-radius:10px;
+      padding:.85rem 1.05rem;
+      font-size:.78rem;line-height:1.5;
+      color:var(--text-secondary);
+      transition:all .2s ease;
+    }
+    .ref-item:hover{background:var(--accent-soft);border-left-color:var(--accent-deep);}
+    .ref-item .ref-authors{font-weight:600;color:var(--text-primary);}
+    .ref-item .ref-year{color:var(--accent);font-weight:700;font-family:'JetBrains Mono',monospace;font-size:.72rem;}
+    .ref-item .ref-title{font-style:italic;color:var(--text-primary);}
+    .ref-item .ref-source{font-size:.72rem;color:var(--text-muted);margin-top:.2rem;word-break:break-word;}
+    .ref-item .ref-source a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent-border-strong);}
+    .ref-item .ref-source a:hover{border-bottom-style:solid;}
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width:1080px){
+      .sources-grid{grid-template-columns:1fr 1fr;}
+      .dim-grid{grid-template-columns:1fr 1fr;}
+    }
+    @media (max-width:960px){
+      body{padding:3.85rem 1.25rem var(--nav-space);}
+      .slide.active{min-height:calc(100vh - 3.85rem - var(--nav-space));}
+      .slide-title{font-size:1.4rem;}
+      .grid-2-col{grid-template-columns:1fr;}
+      .meta-grid{grid-template-columns:1fr;}
+      .split-layout{grid-template-columns:1fr;}
+      .just-grid{grid-template-columns:1fr;}
+      .studies-list{grid-template-columns:1fr;}
+      .refs-list{grid-template-columns:1fr;}
+      .nav-dot{min-width:26px;height:28px;font-size:.66rem;padding:0 .35rem;}
+      .logo-bar{top:.55rem;padding:.3rem .65rem;gap:.65rem;}
+      .logo-bar img{height:26px;}
+    }
+    @media (max-width:768px){
+      .sources-grid,.dim-grid{grid-template-columns:1fr;}
+      .hero-main{padding:2rem 1.5rem 1.75rem;}
+      .bento-card{padding:1.5rem;}
+    }
+
+    /* ============ PRINT ============ */
+    @media print{
+      body{padding:0;background:#fff;}
+      .slide{display:block !important;page-break-after:always;padding:1.5rem;}
+      .slide-nav{display:none !important;}
+      .bento-card{box-shadow:none;border-color:#ccc;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOGOS INSTITUCIONALES ================= -->
+  <div class="logo-bar" aria-hidden="true">
+    <img src="UJED.png" alt="Universidad Juárez del Estado de Durango" />
+    <img src="FACE.png" alt="Facultad de Ciencias Exactas" />
+  </div>
+
+  <!-- ================= NAV ================= -->
+  <nav class="slide-nav" aria-label="Navegación de diapositivas">
+    <button class="nav-btn" id="navPrev" type="button" aria-label="Anterior">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <div class="nav-dots" id="navDots"></div>
+    <button class="nav-btn" id="navNext" type="button" aria-label="Siguiente">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+  </nav>
+
+  <!-- ================= DIAPOSITIVA 1 · PORTADA ================= -->
+  <section class="slide active" id="d1" data-title="Portada">
+    <main class="slide-container">
+      <div class="bento-card hero-main">
+        <div class="hero-institution">
+          <div class="inst-line l1">UNIVERSIDAD JUÁREZ DEL ESTADO DE DURANGO</div>
+          <div class="inst-line l2">Facultad de Ciencias Exactas</div>
+          <div class="inst-line l3">Maestría en Estadística Aplicada</div>
+          <div class="inst-divider"></div>
+        </div>
+
+        <div class="hero-badge"><span class="badge-dot"></span>Avance de investigación de tesis</div>
+
+        <h1 class="hero-title">
+          Caracterización de las relaciones entre <span>persona</span>, <span>territorio</span> y <span>sociodemografía</span> en las defunciones por suicidio en México
+        </h1>
+
+        <p class="hero-subtitle">
+          Análisis estadístico y sociodemográfico a nivel municipal
+        </p>
+      </div>
+
+      <section class="meta-grid">
+        <div class="bento-card meta-card">
+          <div class="meta-icon">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div>
+            <div class="meta-label">Presenta</div>
+            <div class="meta-value">Jesús Emmanuel Vázquez Macías</div>
+          </div>
+        </div>
+        <div class="bento-card meta-card">
+          <div class="meta-icon">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+          </div>
+          <div>
+            <div class="meta-label">Director de tesis</div>
+            <div class="meta-value">Dr. Miguel García</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 2 · ANTECEDENTES ================= -->
+  <section class="slide" id="d2" data-title="Antecedentes">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Marco histórico y conceptual</div>
+          <h2 class="slide-title">Antecedentes</h2>
+        </div>
+        <div class="slide-counter font-mono">02 / 09</div>
+      </header>
+
+      <section class="grid-2-col">
+        <!-- Evolución conceptual -->
+        <div class="bento-card">
+          <div class="card-header-flex">
+            <div class="card-icon-box">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+            </div>
+            <h3 class="card-h3">Evolución conceptual</h3>
+          </div>
+          <p class="paragraph-body">
+            El suicidio transita de un <strong>tabú cultural y religioso</strong> hacia un <strong>fenómeno social y de salud pública complejo</strong>.
+          </p>
+          <div class="timeline-row">
+            <span class="timeline-chip">Tabú cultural</span>
+            <span class="timeline-arrow">→</span>
+            <span class="timeline-chip">Problema social</span>
+            <span class="timeline-arrow">→</span>
+            <span class="timeline-chip accent">Salud pública</span>
+          </div>
+          <p class="paragraph-body">
+            La lectura contemporánea lo reconoce como un fenómeno <strong>multifactorial</strong>, donde convergen dimensiones individuales, sociales, territoriales y epidemiológicas.
+          </p>
+        </div>
+
+        <!-- Durkheim -->
+        <div class="bento-card quote-card">
+          <div class="quote-mark">”</div>
+          <div class="quote-author-row">
+            <div class="quote-avatar">D</div>
+            <div>
+              <div class="quote-author">Émile Durkheim</div>
+              <div class="quote-meta">Le Suicide · 1897</div>
+            </div>
+          </div>
+          <p class="quote-text">
+            No son los individuos los que se suicidan, sino la sociedad a través de ciertos miembros suyos.
+          </p>
+          <p class="paragraph-body" style="margin-top:1rem;font-size:.83rem;">
+            Perspectiva sociológica clásica: el suicidio como producto de la <strong>integración</strong> y la <strong>regulación social</strong>.
+          </p>
+        </div>
+
+        <!-- Estudios previos -->
+        <div class="bento-card grid-full-row">
+          <div class="card-header-flex">
+            <div class="card-icon-box">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+            </div>
+            <h3 class="card-h3">Estudios previos</h3>
+          </div>
+          <p class="paragraph-body">
+            Investigaciones pioneras de la <strong>segunda mitad del siglo XX</strong> y estudios contemporáneos han abordado el fenómeno desde distintos enfoques:
+          </p>
+          <div class="studies-list">
+            <div class="study-item">
+              <div class="study-item-title">Rodríguez-Sala (1963, 1974)</div>
+              <div class="study-item-desc">Investigaciones pioneras en el estudio del suicidio en México.</div>
+            </div>
+            <div class="study-item">
+              <div class="study-item-title">Jiménez-Ornelas y Cardiel (2013)</div>
+              <div class="study-item-desc">Análisis de tendencias sociales del suicidio en México: 1990–2011.</div>
+            </div>
+            <div class="study-item">
+              <div class="study-item-title">Cardiel-Téllez et al. (2000)</div>
+              <div class="study-item-desc">Aportes contemporáneos al estudio sociodemográfico del suicidio.</div>
+            </div>
+            <div class="study-item">
+              <div class="study-item-title">Sánchez-Barriga (2022)</div>
+              <div class="study-item-desc">Tendencias de mortalidad por estado y región socioeconómica, 2000–2020.</div>
+            </div>
+          </div>
+
+          <div class="gap-callout">
+            <div class="gap-icon">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </div>
+            <p class="gap-text">
+              <strong>Vacío nacional identificado:</strong> predominio de estudios locales o estatales, lo que evidencia la falta de un enfoque cuantitativo integral a nivel municipal.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 3 · SITUACIÓN ACTUAL ================= -->
+  <section class="slide" id="d3" data-title="Situación Actual">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Magnitud y distribución · INEGI 2025</div>
+          <h2 class="slide-title">Situación Actual y Distribución Territorial</h2>
+        </div>
+        <div class="slide-counter font-mono">03 / 09</div>
+      </header>
+
+      <section class="grid-2-col">
+        <!-- KPI hero -->
+        <div class="bento-card kpi-hero">
+          <div class="kpi-hero-label">Magnitud nacional · 2024</div>
+          <div class="kpi-hero-value">8,856<small>defunciones</small></div>
+          <div class="kpi-hero-value" style="font-size:2rem;margin-top:.5rem;">6.8<small>por 100,000 hab.</small></div>
+          <p class="kpi-hero-sub">
+            La cifra más alta registrada por defunciones por suicidio en el país.
+          </p>
+          <div class="kpi-hero-note">Fuente · INEGI (2025)</div>
+        </div>
+
+        <!-- Desigualdad demográfica -->
+        <div class="bento-card stat-detail-card">
+          <div class="card-header-flex" style="margin-bottom:1.1rem;">
+            <div class="card-icon-box">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
+            <h3 class="card-h3">Desigualdad demográfica</h3>
+          </div>
+
+          <div class="stat-row">
+            <span class="stat-name">Tasa en hombres</span>
+            <span class="stat-value accent">~11.2</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">Tasa en mujeres</span>
+            <span class="stat-value">2.6</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">Brecha de sexo</span>
+            <span class="stat-value accent">+4 a 1</span>
+          </div>
+
+          <div style="margin-top:1.1rem;padding-top:1rem;border-top:1px dashed var(--border-subtle);">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.35rem;">
+              <span class="stat-name">Grupo 30–44 años</span>
+              <span class="stat-value accent">10.7</span>
+            </div>
+            <div class="bar-mini"><div class="bar-fill" style="width:95%;"></div></div>
+
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:.85rem;margin-bottom:.35rem;">
+              <span class="stat-name">Grupo 15–29 años</span>
+              <span class="stat-value accent">10.2</span>
+            </div>
+            <div class="bar-mini"><div class="bar-fill soft" style="width:91%;"></div></div>
+
+            <p style="font-size:.78rem;color:var(--text-muted);line-height:1.45;margin-top:.9rem;">
+              Mayor concentración en la <strong style="color:var(--text-primary);">población económicamente activa</strong> y en jóvenes.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 4 · FUENTES ================= -->
+  <section class="slide" id="d4" data-title="Fuentes de Información">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Insumos estadísticos del estudio</div>
+          <h2 class="slide-title">Fuentes de Información</h2>
+        </div>
+        <div class="slide-counter font-mono">04 / 09</div>
+      </header>
+
+      <section class="sources-grid">
+        <!-- DGIS -->
+        <div class="bento-card source-card">
+          <span class="card-badge badge-dgis">Secretaría de Salud · DGIS</span>
+          <div class="card-header-flex" style="margin-bottom:0;">
+            <div class="card-icon-box">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0016.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 002 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg>
+            </div>
+            <h3>Defunciones hospitalarias</h3>
+          </div>
+          <p>Datos abiertos provenientes del sector salud, con alta frecuencia de actualización.</p>
+          <div class="source-role">
+            <strong>Ventaja:</strong> alta actualización · <strong>Límite:</strong> menor cobertura extrahospitalaria.
+          </div>
+        </div>
+
+        <!-- EDR -->
+        <div class="bento-card source-card" style="border-color:var(--accent-border);background:linear-gradient(165deg,#FFFFFF 0%,#FBF9F8 100%);">
+          <span class="card-badge badge-edr">INEGI · EDR</span>
+          <div class="card-header-flex" style="margin-bottom:0;">
+            <div class="card-icon-box">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <h3>Estadísticas de Defunciones Registradas</h3>
+          </div>
+          <p>Universo total de defunciones captadas vía registro civil, con cobertura nacional y desagregación municipal.</p>
+          <div class="source-role">
+            <strong>Rol:</strong> fuente base más sólida del estudio.
+          </div>
+        </div>
+
+        <!-- Censo -->
+        <div class="bento-card source-card">
+          <span class="card-badge badge-censo">INEGI · Censo de Población y Vivienda</span>
+          <div class="card-header-flex" style="margin-bottom:0;">
+            <div class="card-icon-box">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/></svg>
+            </div>
+            <h3>Denominadores y contexto</h3>
+          </div>
+          <p>Variables sociodemográficas, socioeconómicas y de marginación a nivel municipal.</p>
+          <div class="source-role">
+            <strong>Rol:</strong> denominadores demográficos para el cálculo de tasas ajustadas.
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 5 · OBJETIVOS ================= -->
+  <section class="slide" id="d5" data-title="Objetivos">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Propósito y alcance del estudio</div>
+          <h2 class="slide-title">Objetivos del Estudio</h2>
+        </div>
+        <div class="slide-counter font-mono">05 / 09</div>
+      </header>
+
+      <section class="split-layout">
+        <!-- Objetivo general -->
+        <div class="bento-card general-card">
+          <div class="general-label">Objetivo General</div>
+          <p class="general-text">
+            Desarrollar un <strong>análisis estadístico y sociodemográfico</strong> de las defunciones por suicidio en México durante el periodo de estudio, integrando registros individuales, variables sociodemográficas, distribución municipal y la agrupación de causas en <strong>26 categorías analíticas</strong> para identificar patrones y relaciones estadísticas.
+          </p>
+        </div>
+
+        <!-- Objetivos específicos -->
+        <div class="bento-card" style="display:flex;flex-direction:column;gap:1rem;">
+          <div class="card-header-flex" style="margin-bottom:.25rem;">
+            <div class="card-icon-box">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            </div>
+            <h3 class="card-h3">Objetivos Específicos</h3>
+          </div>
+
+          <div class="specific-list">
+            <div class="specific-item">
+              <div class="specific-num">01</div>
+              <div class="specific-text"><strong>Describir</strong> la distribución temporal y territorial municipal de las defunciones.</div>
+            </div>
+            <div class="specific-item">
+              <div class="specific-num">02</div>
+              <div class="specific-text"><strong>Caracterizar</strong> el perfil sociodemográfico: sexo, edad, escolaridad, estado civil, entre otros.</div>
+            </div>
+            <div class="specific-item">
+              <div class="specific-num">03</div>
+              <div class="specific-text"><strong>Examinar</strong> asociaciones estadísticas y detectar patrones espaciales (autocorrelación / clústeres).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 6 · PREGUNTAS ================= -->
+  <section class="slide" id="d6" data-title="Preguntas de Investigación">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Ejes rectores de la investigación</div>
+          <h2 class="slide-title">Preguntas de Investigación</h2>
+        </div>
+        <div class="slide-counter font-mono">06 / 09</div>
+      </header>
+
+      <section class="split-layout">
+        <!-- Pregunta general -->
+        <div class="bento-card general-card">
+          <div class="general-label">Pregunta General</div>
+          <p class="general-text">
+            ¿Cómo se caracterizan las <strong>relaciones entre las características sociodemográficas</strong> de las personas fallecidas, la <strong>distribución territorial</strong> de las defunciones por suicidio y las <strong>26 categorías analíticas</strong> de causa en México durante el periodo de estudio, considerando el municipio de ocurrencia y los patrones estadísticos observables?
+          </p>
+        </div>
+
+        <!-- Preguntas particulares -->
+        <div class="bento-card" style="display:flex;flex-direction:column;gap:1rem;">
+          <div class="card-header-flex" style="margin-bottom:.25rem;">
+            <div class="card-icon-box">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <h3 class="card-h3">Preguntas Particulares</h3>
+          </div>
+
+          <div class="specific-list">
+            <div class="specific-item">
+              <div class="specific-num">01</div>
+              <div class="specific-text">¿Qué <strong>municipios concentran</strong> los registros y cómo varían temporalmente?</div>
+            </div>
+            <div class="specific-item">
+              <div class="specific-num">02</div>
+              <div class="specific-text">¿Qué <strong>asociaciones estadísticas</strong> existen entre el perfil sociodemográfico y las categorías analíticas de causa?</div>
+            </div>
+            <div class="specific-item">
+              <div class="specific-num">03</div>
+              <div class="specific-text">¿Qué <strong>aporta el análisis espacial</strong> frente a la estadística convencional?</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 7 · JUSTIFICACIÓN ================= -->
+  <section class="slide" id="d7" data-title="Justificación">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Aportaciones del proyecto</div>
+          <h2 class="slide-title">Justificación del Proyecto</h2>
+        </div>
+        <div class="slide-counter font-mono">07 / 09</div>
+      </header>
+
+      <section class="just-grid">
+        <div class="bento-card just-card">
+          <div class="just-tag"><span class="just-tag-num">01</span>Científica y académica</div>
+          <h3>Evidencia organizada en tres dimensiones</h3>
+          <p>Aportación de evidencia que integra dimensiones <strong>individuales, territoriales y clasificatorias</strong>, respaldada por antecedentes históricos nacionales.</p>
+        </div>
+
+        <div class="bento-card just-card">
+          <div class="just-tag"><span class="just-tag-num">02</span>Estadística y metodológica</div>
+          <h3>Protocolo reproducible y modelación</h3>
+          <p>Desarrollo de un protocolo reproducible para depurar registros administrativos y aplicar <strong>modelos de conteo</strong> (Poisson / Binomial Negativa) y <strong>estadística espacial</strong>.</p>
+        </div>
+
+        <div class="bento-card just-card">
+          <div class="just-tag"><span class="just-tag-num">03</span>Epidemiológica y demográfica</div>
+          <h3>Tasas ajustadas por edad y sexo</h3>
+          <p>Uso estricto de <strong>tasas ajustadas</strong> para evitar sesgos derivados de volúmenes poblacionales absolutos y permitir comparaciones válidas.</p>
+        </div>
+
+        <div class="bento-card just-card">
+          <div class="just-tag"><span class="just-tag-num">04</span>Social e institucional</div>
+          <h3>Insumos para la política pública</h3>
+          <p>Suministro de insumos cuantitativos fiables para orientar la <strong>planeación en salud pública</strong> y los programas multisectoriales de prevención.</p>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 8 · MARCO TEÓRICO ================= -->
+  <section class="slide" id="d8" data-title="Marco Teórico">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Avance del marco teórico</div>
+          <h2 class="slide-title">Dimensiones Teóricas del Estudio</h2>
+        </div>
+        <div class="slide-counter font-mono">08 / 09</div>
+      </header>
+
+      <section class="dim-grid">
+        <div class="bento-card dim-card">
+          <span class="dim-num">01</span>
+          <span class="dim-label">Dimensión Epidemiológica</span>
+          <h3>Fenómeno multifactorial de salud pública</h3>
+          <p>El suicidio se concibe como un fenómeno complejo y multifactorial que requiere lectura desde la salud pública, considerando factores de riesgo, protectores y determinantes sociales.</p>
+          <div class="dim-citation">OMS · 2026</div>
+        </div>
+
+        <div class="bento-card dim-card" style="border-color:var(--accent-border);background:linear-gradient(165deg,#FFFFFF 0%,#FBF9F8 100%);">
+          <span class="dim-num">02</span>
+          <span class="dim-label">Dimensión Sociológica</span>
+          <h3>Integración y regulación social</h3>
+          <p>Perspectiva de Émile Durkheim: la integración y la regulación social como ejes explicativos colectivos del fenómeno, más allá de la lectura individual.</p>
+          <div class="dim-citation">Durkheim · Le Suicide, 1897</div>
+        </div>
+
+        <div class="bento-card dim-card">
+          <span class="dim-num">03</span>
+          <span class="dim-label">Dimensión Sociodemográfica</span>
+          <h3>Variables asociadas al fenómeno</h3>
+          <p>Educación, empleo, marginación y estructura etaria como variables sociodemográficas centrales para caracterizar el territorio y la población.</p>
+          <div class="dim-citation">INEGI · CONEVAL</div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DIAPOSITIVA 9 · REFERENCIAS ================= -->
+  <section class="slide" id="d9" data-title="Referencias">
+    <main class="slide-container">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Fuentes bibliográficas y documentales</div>
+          <h2 class="slide-title">Referencias</h2>
+        </div>
+        <div class="slide-counter font-mono">09 / 09</div>
+      </header>
+
+      <section class="bento-card refs-layout">
+        <div class="refs-count-bar">
+          <span class="refs-count-label">Total de referencias consultadas</span>
+          <span class="refs-count-num">10</span>
+        </div>
+
+        <ul class="refs-list">
+          <li class="ref-item">
+            <span class="ref-authors">Instituto Nacional de Estadística y Geografía (INEGI).</span>
+            <span class="ref-year">(2021)</span>
+            <div class="ref-title">Estadísticas a propósito del Día Mundial para la Prevención del Suicidio (10 de septiembre).</div>
+            <div class="ref-source">Comunicado de prensa núm. 520/21 · <a href="https://www.inegi.org.mx/contenidos/saladeprensa/aproposito/2021/Suicidios2021_Nal.pdf" target="_blank">inegi.org.mx</a></div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-authors">Instituto Nacional de Estadística y Geografía (INEGI).</span>
+            <span class="ref-year">(2025)</span>
+            <div class="ref-title">Estadísticas a propósito del Día Mundial para la Prevención del Suicidio (10 de septiembre).</div>
+            <div class="ref-source">Comunicado de prensa núm. 126/25 · <a href="https://www.inegi.org.mx/contenidos/saladeprensa/aproposito/2025/EAP_Suicidio_25.pdf" target="_blank">inegi.org.mx</a></div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-authors">Sánchez-Barriga, J. J.</span>
+            <span class="ref-year">(2022)</span>
+            <div class="ref-title">Tendencias de mortalidad por suicidio por estado y región socioeconómica. México, 2000–2020.</div>
+            <div class="ref-source">Papeles de Población, 28(113), 71–95 · <a href="https://doi.org/10.22185/24487147.2022.113.20" target="_blank">doi.org</a></div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-authors">Jiménez-Ornelas, R. A., &amp; Cardiel-Téllez, L.</span>
+            <span class="ref-year">(2013)</span>
+            <div class="ref-title">El suicidio y su tendencia social en México: 1990–2011.</div>
+            <div class="ref-source">Papeles de Población, 19(77), 205–229.</div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-authors">Organización Mundial de la Salud (OMS).</span>
+            <span class="ref-year">(2026)</span>
+            <div class="ref-title">Suicidio. Hoja informativa.</div>
+            <div class="ref-source">OMS – Sala de prensa · <a href="https://www.who.int/es/news-room/fact-sheets/detail/suicide" target="_blank">who.int</a></div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-authors">Organización Panamericana de la Salud (OPS).</span>
+            <span class="ref-year">(2020)</span>
+            <div class="ref-title">Prevención del suicidio.</div>
+            <div class="ref-source"><a href="https://www.paho.org/es/temas/prevencion-suicidio" target="_blank">paho.org</a> · Citado en INEGI (2021).</div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-authors">CONEVAL.</span>
+            <span class="ref-year">(2021)</span>
+            <div class="ref-title">Informe de pobreza y rezago social 2010–2020.</div>
+            <div class="ref-source">Consejo Nacional de Evaluación de la Política de Desarrollo Social.</div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-authors">Secretaría de Salud de México.</span>
+            <span class="ref-year">(2023)</span>
+            <div class="ref-title">Programa Nacional para la Prevención del Suicidio.</div>
+            <div class="ref-source">Dirección General de Información en Salud · Gob.mx</div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-authors">World Health Organization (WHO).</span>
+            <span class="ref-year">(2021)</span>
+            <div class="ref-title">Preventing suicide: A global imperative.</div>
+            <div class="ref-source">Geneva: WHO · Recomendaciones generales de prevención.</div>
+          </li>
+
+          <li class="ref-item">
+            <span class="ref-authors">Hall, J., Sasseville, M., Vandoros, S., et al.</span>
+            <span class="ref-year">(2021)</span>
+            <div class="ref-title">Suicide and Covid-19 in Mexico: an update to 2021.</div>
+            <div class="ref-source">Salud Pública de México.</div>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= SCRIPT: NAVEGACIÓN ================= -->
+  <script>
+    (function () {
+      const slides  = Array.from(document.querySelectorAll('.slide'));
+      const dotsBox = document.getElementById('navDots');
+      const btnPrev = document.getElementById('navPrev');
+      const btnNext = document.getElementById('navNext');
+      let current = 0;
+
+      slides.forEach((slide, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nav-dot';
+        btn.textContent = String(i + 1).padStart(2, '0');
+        btn.setAttribute('aria-label', 'Ir a la diapositiva ' + (i + 1));
+        btn.addEventListener('click', () => goTo(i));
+        dotsBox.appendChild(btn);
+      });
+
+      function syncUI() {
+        [...dotsBox.children].forEach((d, k) => d.classList.toggle('active', k === current));
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === slides.length - 1;
+        const t = slides[current].dataset.title;
+        if (t) document.title = t + ' — Suicidio en México · UJED';
+      }
+
+      function goTo(index, silent) {
+        if (index < 0 || index >= slides.length || index === current) return;
+        slides[current].classList.remove('active');
+        current = index;
+        slides[current].classList.add('active');
+        syncUI();
+        if (!silent) history.replaceState(null, '', '#' + slides[current].id);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => goTo(current + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target.matches('input, textarea, select')) return;
+        switch (e.key) {
+          case 'ArrowRight': case 'PageDown': e.preventDefault(); goTo(current + 1); break;
+          case 'ArrowLeft':  case 'PageUp':   e.preventDefault(); goTo(current - 1); break;
+          case 'Home': e.preventDefault(); goTo(0); break;
+          case 'End':  e.preventDefault(); goTo(slides.length - 1); break;
+        }
+      });
+
+      const hash = location.hash.replace('#', '');
+      const start = slides.findIndex(s => s.id === hash);
+      if (start > 0) {
+        slides[0].classList.remove('active');
+        current = start;
+        slides[current].classList.add('active');
+      }
+      syncUI();
+    })();
+  </script>
+
+</body>
+</html>
